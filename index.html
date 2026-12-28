@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TensorRoute — Multi-Subnet Intelligence Router &amp; dTAO SLA Engine on Bittensor EVM</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">τR</div>
+        <div>
+          <div class="brand-title">
+            TensorRoute
+            <span class="pill emerald"><span class="dot"></span> Finney Mainnet · Chain 964</span>
+            <span class="pill violet">8 Live Subnets · 5 Precompiles</span>
+          </div>
+          <div class="brand-sub">
+            Zero-API-Key Multi-Subnet AI Workflow Router, dTAO AMM Budget Quoter &amp; Subtensor EVM SLA Verification Engine
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="rpcStatusBadge" class="pill">Connecting to lite.chain.opentensor.ai...</span>
+        <button id="refreshBtn" class="btn primary" type="button">Refresh Live Finney</button>
+      </div>
+    </header>
+
+    <!-- Global Live Finney Mainnet KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Finney EVM Block</div>
+        <div id="kpiBlock" class="kpi-val">—</div>
+        <div id="kpiRpcMs" class="kpi-sub">lite.chain.opentensor.ai</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Active Bittensor Subnets</div>
+        <div id="kpiSubnets" class="kpi-val">—</div>
+        <div id="kpiOwnerCut" class="kpi-sub">ISubnet (0x0803)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Network TAO Staked</div>
+        <div id="kpiStake" class="kpi-val">—</div>
+        <div id="kpiIssuance" class="kpi-sub">IStaking (0x0805)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Global Sum Alpha Price</div>
+        <div id="kpiSumAlpha" class="kpi-val">—</div>
+        <div class="kpi-sub">IAlpha (0x0808) dTAO Index</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">On-Chain Drand Beacon</div>
+        <div id="kpiDrand" class="kpi-val">—</div>
+        <div id="kpiDrandHash" class="kpi-sub">IDrand (0x0810) Canary Seed</div>
+      </div>
+    </section>
+
+    <!-- 5 Native Precompile Verification Strip -->
+    <section class="precompile-strip">
+      <div style="font-weight:600;color:#cbd5f5;">Live Subtensor EVM Precompile Proof:</div>
+      <div id="precompileChips" class="precompile-items">
+        <span class="pc-chip">IMetagraph 0x0802</span>
+        <span class="pc-chip">ISubnet 0x0803</span>
+        <span class="pc-chip">IStaking 0x0805</span>
+        <span class="pc-chip">IAlpha 0x0808</span>
+        <span class="pc-chip">IDrand 0x0810</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="radar" type="button">1. 8-Subnet Live Radar</button>
+      <button class="tab-btn" data-tab="router" type="button">2. Multi-Subnet Router (5–6 Subnets)</button>
+      <button class="tab-btn" data-tab="metagraph" type="button">3. Metagraph Live Scanner (0x0802)</button>
+      <button class="tab-btn" data-tab="contracts" type="button">4. EVM SLA Contracts &amp; 14 Tests</button>
+      <button class="tab-btn" data-tab="pitch" type="button">5. Pitch &amp; Go-To-Market</button>
+    </nav>
+
+    <!-- TAB 1: 8-Subnet Live Radar -->
+    <section id="tab-radar" class="panel active">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Live 8-Subnet dTAO Liquidity, Emission &amp; AMM Quote Matrix</h2>
+            <p class="card-desc">
+              Queried directly from Bittensor Finney Mainnet via batched <code>eth_call</code> against <code>IMetagraph</code>, <code>ISubnet</code>, and <code>IAlpha</code>. Every token symbol, spot/EMA price, TAO pool depth, per-block emission, and <code>simSwapTaoForAlpha(1 TAO)</code> quote is live on-chain data.
+            </p>
+          </div>
+          <span id="radarBadge" class="pill emerald">8 / 8 Live Subnets</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subnet</th>
+                <th>Commodity Role</th>
+                <th class="num">UIDs / Tempo</th>
+                <th class="num">Spot α Price</th>
+                <th class="num">Spot vs EMA</th>
+                <th class="num">TAO in Pool</th>
+                <th class="num">TAO Em./Day</th>
+                <th class="num">1 TAO → α (Live AMM)</th>
+                <th class="num">Fee (bps)</th>
+                <th>SLA Health</th>
+                <th>Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="subnetTableBody">
+              <tr><td colspan="11" class="muted">Loading live Finney Mainnet subnets...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">dTAO Pool Liquidity Distribution (Live TAO)</h3>
+              <p class="card-desc">Relative AMM pool depth across all 8 tracked production subnets.</p>
+            </div>
+          </div>
+          <div id="liquidityBars"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Why Multi-Subnet Routing Needs On-Chain Telemetry</h3>
+              <p class="card-desc">Bittensor dTAO economics directly govern miner capacity, compute availability, and slippage.</p>
+            </div>
+          </div>
+          <div class="pitch-box" style="margin-bottom:8px;">
+            <h4>1. Eliminate Centralized Indexer Trust</h4>
+            <p>Browser &amp; smart contracts read live subnet prices, liquidity, emissions, axons, and validator permits directly from Finney EVM precompiles with zero API keys or rate-limited middlemen.</p>
+          </div>
+          <div class="pitch-box">
+            <h4>2. Fail-Closed dTAO Liquidity &amp; Stability Guard</h4>
+            <p>Before dispatching an AI workflow or settling escrow, TensorRoute enforces live <code>getTaoInPool</code> depth, <code>Spot vs EMA</code> drift limits, and <code>IDrand</code> unbiased canary miner audits.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Multi-Subnet Router -->
+    <section id="tab-router" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Composable Multi-Subnet AI Workflow Router &amp; Live AMM Budget Quoter</h2>
+            <p class="card-desc">
+              Compose 5 to 6 distinct Bittensor subnets into a single verifiable production pipeline. Every stage runs a live on-chain <code>IAlpha.simSwapTaoForAlpha</code> quote, verifies SLA thresholds with automatic failover rerouting, and picks an unbiased canary auditor from <code>IDrand (0x0810)</code>.
+            </p>
+          </div>
+          <span id="routeBonusBadge" class="pill violet">5–6 Distinct Subnets Integrated</span>
+        </div>
+
+        <div class="controls-row">
+          <div class="field">
+            <label for="pipelineSelect">Multi-Subnet Production Pipeline</label>
+            <select id="pipelineSelect"></select>
+          </div>
+          <div class="field">
+            <label for="budgetInput">Total Budget (TAO)</label>
+            <input id="budgetInput" type="number" min="0.5" max="1000" step="0.5" value="10" />
+          </div>
+          <div class="field">
+            <label for="minPoolInput">Min Pool SLA (TAO)</label>
+            <input id="minPoolInput" type="number" min="0" max="200000" step="1000" value="10000" />
+          </div>
+          <div class="field">
+            <label for="maxDriftInput">Max Spot/EMA Drift (%)</label>
+            <input id="maxDriftInput" type="number" min="0.1" max="50" step="0.5" value="8" />
+          </div>
+          <button id="runRouteBtn" class="btn primary" type="button">Execute Live Quote &amp; Route</button>
+        </div>
+
+        <div id="routeSummaryStrip" class="kpi-grid" style="margin-bottom:12px;"></div>
+        <div id="routeDagGrid" class="dag-grid"></div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card-head" style="margin-bottom:6px;">
+              <h3 class="card-title">Verifiable Route Manifest (SHA-256 Attested)</h3>
+              <button id="downloadManifestBtn" class="btn" type="button">Download Manifest JSON</button>
+            </div>
+            <pre id="manifestBox" class="codebox">Run route planner to generate SHA-256 manifest...</pre>
+          </div>
+          <div>
+            <div class="card-head" style="margin-bottom:6px;">
+              <h3 class="card-title">Generated Subtensor EVM Calldata</h3>
+              <span id="manifestHashBadge" class="pill emerald">SHA-256 Ready</span>
+            </div>
+            <pre id="calldataBox" class="codebox">Encoded TensorRouteSLAGate calldata will appear here...</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Metagraph Live Scanner -->
+    <section id="tab-metagraph" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Live Metagraph Neuron &amp; Axon Scanner (<code>IMetagraph 0x0802</code>)</h2>
+            <p class="card-desc">
+              Parallel batched JSON-RPC scan across Bittensor Finney Mainnet neurons: discovers active high-incentive miners, live IPv4 Axon endpoints, validator permits, TAO stake, consensus, and vTrust directly from Chain 964.
+            </p>
+          </div>
+          <div id="mgLatencyBadge" class="pill emerald">Ready</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <div id="mgSubnetPills" class="sn-pills"></div>
+          <button id="deepScanBtn" class="btn primary" type="button">Full 256-UID Deep Scan</button>
+        </div>
+
+        <div id="mgKpiStrip" class="kpi-grid" style="margin-bottom:14px;"></div>
+
+        <div class="grid-2">
+          <div>
+            <h3 class="card-title" style="margin-bottom:8px;">Top Live Miners (Incentive + Axon Endpoint)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>UID</th>
+                    <th>Hotkey (bytes32)</th>
+                    <th class="num">Incentive</th>
+                    <th class="num">Consensus</th>
+                    <th>Live Axon IP:Port</th>
+                  </tr>
+                </thead>
+                <tbody id="mgMinersBody">
+                  <tr><td colspan="5" class="muted">Scanning Metagraph...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3 class="card-title" style="margin-bottom:8px;">Top Live Validators (Stake + vTrust)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>UID</th>
+                    <th>Hotkey (bytes32)</th>
+                    <th class="num">Stake (TAO)</th>
+                    <th class="num">vTrust</th>
+                    <th>Permit</th>
+                  </tr>
+                </thead>
+                <tbody id="mgValidatorsBody">
+                  <tr><td colspan="5" class="muted">Scanning Metagraph...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EVM SLA Contracts & Tests -->
+    <section id="tab-contracts" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Automated Verification Suite (14 Live &amp; Deterministic Tests)</h2>
+              <p class="card-desc">Validates Keccak-256 ABI selectors, unit conversions, live Finney 5/5 precompiles, 8/8 subnets, Drand canary selection, SLA failover, and SHA-256 manifests.</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="testScoreBadge" class="pill emerald">Pending</span>
+              <button id="runTestsBtn" class="btn primary" type="button">Run 14 Tests</button>
+            </div>
+          </div>
+          <div id="testList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Subtensor EVM Solidity Contracts (<code>contracts/</code>)</h2>
+              <p class="card-desc">Production Solidity <code>^0.8.24</code> contracts targeting Bittensor Finney EVM (Chain 964) using exact precompile interfaces from <code>RaoFoundation/subtensor</code>.</p>
+            </div>
+          </div>
+          <div class="pitch-box" style="margin-bottom:10px;">
+            <h4>TensorRouteSLAGate.sol Core Functions</h4>
+            <ul>
+              <li><code>verifyNeuronSLA(netuid, uid, minInc, minCons, requireAxon)</code> → <code>IMetagraph (0x0802)</code></li>
+              <li><code>verifySubnetLiquiditySLA(netuid, minTaoPoolRao, maxDriftBps)</code> → <code>IAlpha (0x0808)</code></li>
+              <li><code>quoteMultiSubnetBudget(uint16[] netuids, uint64[] taoRao)</code> → atomic N-subnet AMM quote</li>
+              <li><code>selectDrandCanary(netuid, drandRound)</code> → <code>IDrand (0x0810)</code> unbiased auditor</li>
+              <li><code>createEscrowedRoute / settleVerifiedRoute</code> → fail-closed SLA-gated escrow release</li>
+            </ul>
+          </div>
+          <h3 class="card-title" style="margin:10px 0 6px;">Reproducible CLI Verification (<code>cast call</code> / curl)</h3>
+          <pre id="cliSnippetBox" class="codebox"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Pitch & Go-To-Market -->
+    <section id="tab-pitch" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Short Pitch &amp; Go-To-Market Strategy (Track 3 Primary · Track 2 Infrastructure)</h2>
+            <p class="card-desc">Full written pitch deck also included in repository <code>PITCH.md</code>.</p>
+          </div>
+          <span class="pill violet">2026 Bittensor Global Hackathon</span>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div class="pitch-box">
+            <h4>The Problem</h4>
+            <p>AI builders integrating Bittensor subnets face 3 production blockers: fragmented single-subnet APIs, opaque dTAO liquidity/slippage risk when funding compute or staking, and centralized off-chain indexers that cannot enforce miner quality SLAs on-chain.</p>
+          </div>
+          <div class="pitch-box">
+            <h4>The TensorRoute Solution</h4>
+            <p>A zero-API-key multi-subnet router and Subtensor EVM SLA gate that composes <strong>5–8 distinct Bittensor subnets</strong> (Chutes SN64, Targon SN4, Taoshi SN8, IOTA SN9, Gradients SN56, Nineteen SN19, Apex SN1, Data Universe SN13) using live on-chain precompiles (<code>0x0802</code>–<code>0x0810</code>).</p>
+          </div>
+          <div class="pitch-box">
+            <h4>Unfair Bittensor Advantage</h4>
+            <p>Conventional cloud AI routers (OpenRouter, Bedrock) rely on opaque vendor pricing and closed weights. TensorRoute leverages Bittensor's open Yuma consensus incentives, real-time dTAO AMM market pricing, and on-chain Drand randomness to audit and route across competing AI commodities trustlessly.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="pitch-box">
+            <h4>Go-To-Market &amp; Commercialization Path</h4>
+            <ul>
+              <li><strong>Phase 1 (Dev Adoption — Weeks 1–4):</strong> Publish zero-dependency TypeScript SDK (<code>@tensorroute/sdk</code>) + Solidity <code>TensorRouteSLAGate</code> template for Bittensor EVM builders and subnet validators.</li>
+              <li><strong>Phase 2 (Managed Multi-Subnet Workflows — Months 2–3):</strong> Launch hosted enterprise webhook + SLA escrow relay charging a transparent <strong>15 bps protocol routing fee</strong> on settled multi-subnet compute escrows.</li>
+              <li><strong>Phase 3 (Subnet-as-a-Router — Months 4–6):</strong> Partner with high-liquidity subnet owners (SN64, SN4, SN8, SN19, SN13) to offer bundled SLA-backed multi-subnet AI plans paid in TAO or USDC with verifiable on-chain quality guarantees.</li>
+            </ul>
+          </div>
+          <div class="pitch-box">
+            <h4>Verified Multi-Subnet Integration Matrix (8 Distinct Subnets)</h4>
+            <ul>
+              <li><strong>SN64 Chutes:</strong> Serverless high-throughput model serving (primary inference pool)</li>
+              <li><strong>SN4 Targon:</strong> Hardware-attested confidential TEE inference &amp; verification</li>
+              <li><strong>SN8 Taoshi PTN:</strong> Real-time quantitative market signal generation</li>
+              <li><strong>SN9 IOTA Pretrain &amp; SN56 Gradients:</strong> Open foundation weights + AutoML LoRA training</li>
+              <li><strong>SN19 Nineteen &amp; SN1 Apex:</strong> Ultra-low-latency generation + deep CoT reasoning</li>
+              <li><strong>SN13 Data Universe:</strong> Continuous real-time decentralized web &amp; social corpus ingestion</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>TensorRoute · Open-Source MIT · Live Bittensor Finney Mainnet (Chain 964 · <code>https://lite.chain.opentensor.ai</code>)</div>
+      <div>Built for 2026 Bittensor Global Hackathon · Track 3 (Build with Bittensor Subnets) &amp; Track 2 (Developer Tools &amp; Infrastructure)</div>
+    </footer>
+  </div>
+
+  <script src="crypto.js"></script>
+  <script src="finney.js"></script>
+  <script src="router.js"></script>
+  <script src="tests.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
